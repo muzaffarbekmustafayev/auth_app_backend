@@ -6,22 +6,21 @@ const connectDB = require("../config/db");
 dotenv.config();
 
 const app = express();
-
 connectDB();
 
 /**
- * Ruxsat berilgan domenlar
+ * TO‘G‘RI CORS (credentials YO‘Q, wildcard BOR)
  */
-
-
 app.use(
   cors({
     origin: "*",
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
-    credentials: true,
   })
 );
+
+// 🔑 Preflight uchun majburiy
+app.options("*", cors());
 
 app.use(express.json());
 
