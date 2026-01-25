@@ -1,13 +1,14 @@
 const mongoose = require("mongoose");
 
+let isConnected = false;
+
 const connectDB = async () => {
-  try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log("MongoDB ulandi");
-  } catch (error) {
-    console.error("MongoDB xato:", error.message);
-    process.exit(1);
-  }
+  if (isConnected) return;
+
+  await mongoose.connect(process.env.MONGO_URI);
+  isConnected = true;
+
+  console.log("MongoDB connected");
 };
 
 module.exports = connectDB;

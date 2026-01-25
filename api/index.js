@@ -6,11 +6,11 @@ const connectDB = require("../config/db");
 dotenv.config();
 
 const app = express();
+
+// MongoDB (Atlas)
 connectDB();
 
-/**
- * TO‘G‘RI CORS (credentials YO‘Q, wildcard BOR)
- */
+// CORS – hozircha OCHIQ (test + prod muammosiz)
 app.use(
   cors({
     origin: "*",
@@ -19,7 +19,7 @@ app.use(
   })
 );
 
-// 🔑 Preflight uchun majburiy
+// Preflight uchun
 app.options("*", cors());
 
 app.use(express.json());
@@ -27,4 +27,5 @@ app.use(express.json());
 app.use("/api/auth", require("../routes/auth.routes"));
 app.use("/api/admin", require("../routes/admin.routes"));
 
+// ❌ app.listen YO‘Q
 module.exports = app;
