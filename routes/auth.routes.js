@@ -6,32 +6,24 @@ const User = require("../models/User");
 const router = express.Router();
 
 /**
- * REGISTER (faqat user)
+ * ADMIN YARATISH (FAKAT BIR MARTA)
  */
-router.post("/register", async (req, res) => {
+router.post("/register-admin", async (req, res) => {
   try {
     const { fullName, email, password } = req.body;
 
-    const existUser = await User.findOne({ email });
-    if (existUser) {
-      return res.status(400).json({ message: "Email mavjud" });
-    }
-
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const user = await User.create({
+    const admin = await User.create({
       fullName,
       email,
       password: hashedPassword,
-      role: "user",
+      role: "admin",
     });
 
-    res.status(201).json({
-      message: "Ro‘yxatdan o‘tildi",
-      userId: user._id,
-    });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(201).json({ message: "Admin yaratildi" });
+  } catch (err) {
+    res.status(400).json({ message: err.message });
   }
 });
 
@@ -39,33 +31,29 @@ router.post("/register", async (req, res) => {
  * LOGIN
  */
 router.post("/login", async (req, res) => {
-  try {
-    const { email, password } = req.body;
+  const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(404).json({ message: "User topilmadi" });
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(400).json({ message: "Parol noto‘g‘ri" });
-    }
-
-    const token = jwt.sign(
-      { id: user._id, role: user.role },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
-
-    res.json({
-      token,
-      role: user.role,
-      fullName: user.fullName,
-    });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  const user = await User.findOne({ email });
+  if (!user) {
+    return res.status(400).json({ message: "Email yoki parol noto‘g‘ri" });
   }
+
+  const isMatch = await bcrypt.compare(password, user.password);
+  if (!isMatch) {
+    return res.status(400).json({ message: "Email yoki parol noto‘g‘ri" });
+  }
+
+  const token = jwt.sign(
+    { id: user._id, role: user.role },
+    process.env.JWT_SECRET,
+    { expiresIn: "1d" }
+  );
+
+  res.json({
+    token,
+    role: user.role,
+    fullName: user.fullName,
+  });
 });
 
 module.exports = router;

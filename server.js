@@ -13,6 +13,7 @@ app.use(express.json());
 
 app.use("/api/auth", require("./routes/auth.routes"));
 app.use("/api/admin", require("./routes/admin.routes"));
+app.use("/api/employees", require("./routes/employees.routes"));
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
